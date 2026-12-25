@@ -24,7 +24,7 @@
             <Text align="CENTER">
                 <Font
                     color="#ffb8c4bb"
-                    family="SYNC_TO_DEVICE"
+                    family="manrope_regular"
                     size="48">
                     <!-- The locale decides the order; we always join with a slash. If the
                          locale's own numeric date starts with the day, show DD/MM, else MM/DD. -->
@@ -33,50 +33,65 @@
             </Text>
         </PartText>
 
-        <!-- Middle: time. SYNC_TO_DEVICE follows the watch's 12/24-hour setting. -->
-        <DigitalClock
-            x="0"
-            y="115"
-            width="450"
-            height="220">
-            <TimeText
-                align="CENTER"
-                format="hh:mm"
-                hourFormat="SYNC_TO_DEVICE"
-                x="0"
-                y="0"
-                width="450"
-                height="220">
-                <Variant
-                    mode="AMBIENT"
-                    target="alpha"
-                    value="0" />
-                <Font
-                    color="#ffffffff"
-                    family="SYNC_TO_DEVICE"
-                    size="172" />
-            </TimeText>
-            <!-- Always-on display: thin strokes light fewer pixels -->
-            <TimeText
-                align="CENTER"
-                alpha="0"
-                format="hh:mm"
-                hourFormat="SYNC_TO_DEVICE"
-                x="0"
-                y="0"
-                width="450"
-                height="220">
-                <Variant
-                    mode="AMBIENT"
-                    target="alpha"
-                    value="255" />
-                <Font
-                    color="#ffffffff"
-                    family="SYNC_TO_DEVICE"
-                    size="172"
-                    weight="THIN" />
-            </TimeText>
-        </DigitalClock>
+        <!-- Middle: time, following the watch's 12/24-hour setting. Manrope has a narrow "1",
+             so every digit gets its own fixed cell to keep the time from shifting. -->
+        <Group name="time_active" x="0" y="111" width="450" height="220" alpha="255">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <PartText x="6" y="0" width="110" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
+                </Text>
+            </PartText>
+            <PartText x="102" y="0" width="110" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
+                </Text>
+            </PartText>
+            <PartText x="195" y="0" width="60" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_regular" size="156">:</Font>
+                </Text>
+            </PartText>
+            <PartText x="238" y="0" width="110" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
+                </Text>
+            </PartText>
+            <PartText x="334" y="0" width="110" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
+                </Text>
+            </PartText>
+        </Group>
+        <!-- Always-on display: thin strokes light fewer pixels -->
+        <Group name="time_ambient" x="0" y="111" width="450" height="220" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="255" />
+            <PartText x="6" y="0" width="110" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
+                </Text>
+            </PartText>
+            <PartText x="102" y="0" width="110" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
+                </Text>
+            </PartText>
+            <PartText x="195" y="0" width="60" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_extralight" size="156">:</Font>
+                </Text>
+            </PartText>
+            <PartText x="238" y="0" width="110" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
+                </Text>
+            </PartText>
+            <PartText x="334" y="0" width="110" height="220">
+                <Text align="CENTER">
+                    <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
+                </Text>
+            </PartText>
+        </Group>
 
         <!-- Bottom: full day of the week, e.g. Friday -->
         <PartText
@@ -92,7 +107,7 @@
             <Text align="CENTER">
                 <Font
                     color="#ffb8c4bb"
-                    family="SYNC_TO_DEVICE"
+                    family="manrope_regular"
                     size="48">
                     <Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template>
                 </Font>
