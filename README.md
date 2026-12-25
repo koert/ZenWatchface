@@ -56,6 +56,8 @@ Long-press the watch face and open the edit screen. Swipe between **Font** and *
 
 The watch face uses the [Watch Face Format](https://developer.android.com/training/wearables/wff): it is described entirely in XML and contains no code. The design is in [`watchface.xml`](watchface/src/main/res/raw/watchface.xml).
 
-## Font licences
+## Licence
 
-Manrope, Outfit and Urbanist are licensed under the SIL Open Font License 1.1. The licence texts are in [`licenses`](licenses).
+ZenWatchface is available under the [MIT License](LICENSE).
+
+The bundled fonts are not covered by it. Manrope, Outfit and Urbanist are licensed under the SIL Open Font License 1.1; the licence texts are in [`licenses`](licenses).
