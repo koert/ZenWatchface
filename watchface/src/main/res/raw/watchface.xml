@@ -244,5 +244,15 @@
                 </Group>
             </ListOption>
         </ListConfiguration>
+
+        <!-- Seconds: a small dot circling the edge once a minute, hidden in always-on mode.
+             The image is a tall transparent strip with the dot at the top, rotated around
+             the centre of the screen. -->
+        <AnalogClock x="0" y="0" width="450" height="450">
+            <SecondHand resource="second_dot" x="217" y="0" width="16" height="450" pivotX="0.5" pivotY="0.5" tintColor="#ffb8c4bb">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Sweep frequency="15" />
+            </SecondHand>
+        </AnalogClock>
     </Scene>
 </WatchFace>
