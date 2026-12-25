@@ -1,3 +1,7 @@
 <resources>
     <string name="watch_face_name">ZenWatchface</string>
+    <string name="config_font">Font</string>
+    <string name="font_manrope" translatable="false">Manrope</string>
+    <string name="font_outfit" translatable="false">Outfit</string>
+    <string name="font_urbanist" translatable="false">Urbanist</string>
 </resources>

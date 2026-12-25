@@ -8,110 +8,241 @@
     <Metadata
         key="PREVIEW_TIME"
         value="10:08:00" />
+
+    <!-- Options shown when the user customises the watch face -->
+    <UserConfigurations>
+        <ListConfiguration id="font" displayName="config_font" defaultValue="manrope">
+            <ListOption id="manrope" displayName="font_manrope" />
+            <ListOption id="outfit" displayName="font_outfit" />
+            <ListOption id="urbanist" displayName="font_urbanist" />
+        </ListConfiguration>
+    </UserConfigurations>
+
     <Scene backgroundColor="#ff000000">
-
-        <!-- Top: numeric date, DD/MM or MM/DD depending on the locale -->
-        <PartText
-            name="date"
-            x="60"
-            y="73"
-            width="330"
-            height="64">
-            <Variant
-                mode="AMBIENT"
-                target="alpha"
-                value="160" />
-            <Text align="CENTER">
-                <Font
-                    color="#ffb8c4bb"
-                    family="manrope_regular"
-                    size="48">
-                    <!-- The locale decides the order; we always join with a slash. If the
-                         locale's own numeric date starts with the day, show DD/MM, else MM/DD. -->
-                    <Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template>
-                </Font>
-            </Text>
-        </PartText>
-
-        <!-- Middle: time, following the watch's 12/24-hour setting. Manrope has a narrow "1",
-             so every digit gets its own fixed cell to keep the time from shifting. -->
-        <Group name="time_active" x="0" y="111" width="450" height="220" alpha="255">
-            <Variant mode="AMBIENT" target="alpha" value="0" />
-            <PartText x="6" y="0" width="110" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
-                </Text>
-            </PartText>
-            <PartText x="102" y="0" width="110" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
-                </Text>
-            </PartText>
-            <PartText x="195" y="0" width="60" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_regular" size="156">:</Font>
-                </Text>
-            </PartText>
-            <PartText x="238" y="0" width="110" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
-                </Text>
-            </PartText>
-            <PartText x="334" y="0" width="110" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
-                </Text>
-            </PartText>
-        </Group>
-        <!-- Always-on display: thin strokes light fewer pixels -->
-        <Group name="time_ambient" x="0" y="111" width="450" height="220" alpha="0">
-            <Variant mode="AMBIENT" target="alpha" value="255" />
-            <PartText x="6" y="0" width="110" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
-                </Text>
-            </PartText>
-            <PartText x="102" y="0" width="110" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
-                </Text>
-            </PartText>
-            <PartText x="195" y="0" width="60" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_extralight" size="156">:</Font>
-                </Text>
-            </PartText>
-            <PartText x="238" y="0" width="110" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
-                </Text>
-            </PartText>
-            <PartText x="334" y="0" width="110" height="220">
-                <Text align="CENTER">
-                    <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
-                </Text>
-            </PartText>
-        </Group>
-
-        <!-- Bottom: full day of the week, e.g. Friday -->
-        <PartText
-            name="day_of_week"
-            x="60"
-            y="313"
-            width="330"
-            height="64">
-            <Variant
-                mode="AMBIENT"
-                target="alpha"
-                value="160" />
-            <Text align="CENTER">
-                <Font
-                    color="#ffb8c4bb"
-                    family="manrope_regular"
-                    size="48">
-                    <Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template>
-                </Font>
-            </Text>
-        </PartText>
+        <!-- One layout per font: same structure, but text size and digit spacing are tuned
+             so the time fills the round screen.
+             - Date: the locale decides the order, always joined with a slash. If the locale's
+               own numeric date starts with the day, show DD/MM, else MM/DD.
+             - Time: follows the watch's 12/24-hour setting. Every digit has its own fixed cell,
+               because these fonts have a narrow "1" that would make the time shift.
+             - Always-on display: thin digits light fewer pixels; date and day are dimmed. -->
+        <ListConfiguration id="font">
+            <ListOption id="manrope">
+                <Group name="face_manrope" x="0" y="0" width="450" height="450">
+                    <PartText name="date_manrope" x="60" y="73" width="330" height="64">
+                        <Variant mode="AMBIENT" target="alpha" value="160" />
+                        <Text align="CENTER">
+                            <Font color="#ffb8c4bb" family="manrope_regular" size="48"><Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template></Font>
+                        </Text>
+                    </PartText>
+                    <Group name="time_manrope" x="0" y="111" width="450" height="220" alpha="255">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <PartText x="6" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="102" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="190" y="0" width="70" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_regular" size="156">:</Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="238" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="334" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_regular" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Group>
+                    <Group name="time_ambient_manrope" x="0" y="111" width="450" height="220" alpha="0">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <PartText x="6" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="102" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="190" y="0" width="70" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_extralight" size="156">:</Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="238" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="334" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="manrope_extralight" size="156"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Group>
+                    <PartText name="day_of_week_manrope" x="60" y="313" width="330" height="64">
+                        <Variant mode="AMBIENT" target="alpha" value="160" />
+                        <Text align="CENTER">
+                            <Font color="#ffb8c4bb" family="manrope_regular" size="48"><Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template></Font>
+                        </Text>
+                    </PartText>
+                </Group>
+            </ListOption>
+            <ListOption id="outfit">
+                <Group name="face_outfit" x="0" y="0" width="450" height="450">
+                    <PartText name="date_outfit" x="60" y="73" width="330" height="64">
+                        <Variant mode="AMBIENT" target="alpha" value="160" />
+                        <Text align="CENTER">
+                            <Font color="#ffb8c4bb" family="outfit_regular" size="48"><Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template></Font>
+                        </Text>
+                    </PartText>
+                    <Group name="time_outfit" x="0" y="112" width="450" height="220" alpha="255">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <PartText x="7" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_regular" size="149"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="103" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_regular" size="149"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="190" y="0" width="70" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_regular" size="149">:</Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="237" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_regular" size="149"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="333" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_regular" size="149"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Group>
+                    <Group name="time_ambient_outfit" x="0" y="112" width="450" height="220" alpha="0">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <PartText x="7" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_extralight" size="149"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="103" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_extralight" size="149"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="190" y="0" width="70" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_extralight" size="149">:</Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="237" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_extralight" size="149"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="333" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="outfit_extralight" size="149"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Group>
+                    <PartText name="day_of_week_outfit" x="60" y="313" width="330" height="64">
+                        <Variant mode="AMBIENT" target="alpha" value="160" />
+                        <Text align="CENTER">
+                            <Font color="#ffb8c4bb" family="outfit_regular" size="48"><Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template></Font>
+                        </Text>
+                    </PartText>
+                </Group>
+            </ListOption>
+            <ListOption id="urbanist">
+                <Group name="face_urbanist" x="0" y="0" width="450" height="450">
+                    <PartText name="date_urbanist" x="60" y="73" width="330" height="64">
+                        <Variant mode="AMBIENT" target="alpha" value="160" />
+                        <Text align="CENTER">
+                            <Font color="#ffb8c4bb" family="urbanist_medium" size="48"><Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template></Font>
+                        </Text>
+                    </PartText>
+                    <Group name="time_urbanist" x="0" y="115" width="450" height="220" alpha="255">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <PartText x="9" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_medium" size="157"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="103" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_medium" size="157"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="190" y="0" width="70" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_medium" size="157">:</Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="237" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_medium" size="157"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="331" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_medium" size="157"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Group>
+                    <Group name="time_ambient_urbanist" x="0" y="115" width="450" height="220" alpha="0">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <PartText x="9" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_extralight" size="157"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="103" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_extralight" size="157"><Template>%s<Parameter expression="subText(([IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]), 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="190" y="0" width="70" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_extralight" size="157">:</Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="237" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_extralight" size="157"><Template>%s<Parameter expression="subText([MINUTE_Z], 0, 1)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="331" y="0" width="110" height="220">
+                            <Text align="CENTER">
+                                <Font color="#ffffffff" family="urbanist_extralight" size="157"><Template>%s<Parameter expression="subText([MINUTE_Z], 1, 2)" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Group>
+                    <PartText name="day_of_week_urbanist" x="60" y="313" width="330" height="64">
+                        <Variant mode="AMBIENT" target="alpha" value="160" />
+                        <Text align="CENTER">
+                            <Font color="#ffb8c4bb" family="urbanist_medium" size="48"><Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template></Font>
+                        </Text>
+                    </PartText>
+                </Group>
+            </ListOption>
+        </ListConfiguration>
     </Scene>
 </WatchFace>
