@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace
+    width="450"
+    height="450">
+    <Metadata
+        key="CLOCK_TYPE"
+        value="DIGITAL" />
+    <Metadata
+        key="PREVIEW_TIME"
+        value="10:08:00" />
+    <Scene backgroundColor="#ff000000">
+
+        <!-- Top: numeric date, DD/MM or MM/DD depending on the locale -->
+        <PartText
+            name="date"
+            x="60"
+            y="73"
+            width="330"
+            height="64">
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="160" />
+            <Text align="CENTER">
+                <Font
+                    color="#ffb8c4bb"
+                    family="SYNC_TO_DEVICE"
+                    size="48">
+                    <!-- The locale decides the order; we always join with a slash. If the
+                         locale's own numeric date starts with the day, show DD/MM, else MM/DD. -->
+                    <Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+
+        <!-- Middle: time. SYNC_TO_DEVICE follows the watch's 12/24-hour setting. -->
+        <DigitalClock
+            x="0"
+            y="115"
+            width="450"
+            height="220">
+            <TimeText
+                align="CENTER"
+                format="hh:mm"
+                hourFormat="SYNC_TO_DEVICE"
+                x="0"
+                y="0"
+                width="450"
+                height="220">
+                <Variant
+                    mode="AMBIENT"
+                    target="alpha"
+                    value="0" />
+                <Font
+                    color="#ffffffff"
+                    family="SYNC_TO_DEVICE"
+                    size="172" />
+            </TimeText>
+            <!-- Always-on display: thin strokes light fewer pixels -->
+            <TimeText
+                align="CENTER"
+                alpha="0"
+                format="hh:mm"
+                hourFormat="SYNC_TO_DEVICE"
+                x="0"
+                y="0"
+                width="450"
+                height="220">
+                <Variant
+                    mode="AMBIENT"
+                    target="alpha"
+                    value="255" />
+                <Font
+                    color="#ffffffff"
+                    family="SYNC_TO_DEVICE"
+                    size="172"
+                    weight="THIN" />
+            </TimeText>
+        </DigitalClock>
+
+        <!-- Bottom: full day of the week, e.g. Friday -->
+        <PartText
+            name="day_of_week"
+            x="60"
+            y="313"
+            width="330"
+            height="64">
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="160" />
+            <Text align="CENTER">
+                <Font
+                    color="#ffb8c4bb"
+                    family="SYNC_TO_DEVICE"
+                    size="48">
+                    <Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+    </Scene>
+</WatchFace>
