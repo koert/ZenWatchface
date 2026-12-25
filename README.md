@@ -60,4 +60,4 @@ The watch face uses the [Watch Face Format](https://developer.android.com/traini
 
 ZenWatchface is available under the [MIT License](LICENSE).
 
-The bundled fonts are not covered by it. Manrope, Outfit and Urbanist are licensed under the SIL Open Font License 1.1; the licence texts are in [`licenses`](licenses).
+The bundled fonts are not covered by it. Manrope, Outfit and Urbanist are licensed under the SIL Open Font License 1.1; the licence texts are in [`licenses`](watchface/src/main/assets/licenses) and are included in the app.

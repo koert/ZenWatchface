@@ -54,4 +54,4 @@ A setting spans several files: the declaration in `<UserConfigurations>`, its us
 - Keep `isMinifyEnabled = true` and `isShrinkResources = false` for both build types. Minify removes generated DEX code; resource shrinking would strip `watchface.xml` and the preview because no code references them, while the build still succeeds.
 - `minSdk` is 34 so the face installs on Wear OS 5.
 - `drawable/preview.png` is a real rendering shown in the watch face picker. Update it when the default look changes.
-- Each bundled font needs its OFL licence in `licenses/`. These files are not packaged in the APK yet, which has to be resolved before publishing.
+- Each bundled font needs its OFL licence in `watchface/src/main/assets/licenses/`, which packages it in the APK as the licence requires.
