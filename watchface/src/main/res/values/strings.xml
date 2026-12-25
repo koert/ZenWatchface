@@ -4,4 +4,14 @@
     <string name="font_manrope" translatable="false">Manrope</string>
     <string name="font_outfit" translatable="false">Outfit</string>
     <string name="font_urbanist" translatable="false">Urbanist</string>
+    <string name="config_dot_color">Seconds dot</string>
+    <string name="color_sage">Sage</string>
+    <string name="color_white">White</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_red">Red</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_green">Green</string>
 </resources>

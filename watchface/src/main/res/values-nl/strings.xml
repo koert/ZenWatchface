@@ -1,3 +1,13 @@
 <resources>
     <string name="config_font">Lettertype</string>
+    <string name="config_dot_color">Secondestip</string>
+    <string name="color_sage">Saliegroen</string>
+    <string name="color_white">Wit</string>
+    <string name="color_yellow">Geel</string>
+    <string name="color_orange">Oranje</string>
+    <string name="color_red">Rood</string>
+    <string name="color_pink">Roze</string>
+    <string name="color_purple">Paars</string>
+    <string name="color_blue">Blauw</string>
+    <string name="color_green">Groen</string>
 </resources>

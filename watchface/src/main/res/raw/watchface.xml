@@ -16,6 +16,17 @@
             <ListOption id="outfit" displayName="font_outfit" />
             <ListOption id="urbanist" displayName="font_urbanist" />
         </ListConfiguration>
+        <ColorConfiguration id="dotColor" displayName="config_dot_color" defaultValue="sage">
+            <ColorOption id="sage" displayName="color_sage" colors="#ffb8c4bb" />
+            <ColorOption id="white" displayName="color_white" colors="#ffffffff" />
+            <ColorOption id="yellow" displayName="color_yellow" colors="#ffffd54f" />
+            <ColorOption id="orange" displayName="color_orange" colors="#ffff9142" />
+            <ColorOption id="red" displayName="color_red" colors="#ffff5a5a" />
+            <ColorOption id="pink" displayName="color_pink" colors="#ffff8ac4" />
+            <ColorOption id="purple" displayName="color_purple" colors="#ffb39dff" />
+            <ColorOption id="blue" displayName="color_blue" colors="#ff5eb1ff" />
+            <ColorOption id="green" displayName="color_green" colors="#ff5fd98a" />
+        </ColorConfiguration>
     </UserConfigurations>
 
     <Scene backgroundColor="#ff000000">
@@ -249,7 +260,7 @@
              The image is a tall transparent strip with the dot at the top, rotated around
              the centre of the screen. -->
         <AnalogClock x="0" y="0" width="450" height="450">
-            <SecondHand resource="second_dot" x="217" y="0" width="16" height="450" pivotX="0.5" pivotY="0.5" tintColor="#ffb8c4bb">
+            <SecondHand resource="second_dot" x="217" y="0" width="16" height="450" pivotX="0.5" pivotY="0.5" tintColor="[CONFIGURATION.dotColor.0]">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Sweep frequency="15" />
             </SecondHand>
