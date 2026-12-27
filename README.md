@@ -1,6 +1,6 @@
 # ZenWatchface
 
-A minimal digital watch face for Wear OS: large time, date, day of the week, and a small dot that circles the edge to show the seconds.
+A minimal digital watch face for Wear OS: large time, date, day of the week, and a small dot that circles the edge to show the seconds. Add complications if you want more, or leave them empty.
 
 <p align="center">
   <img src="docs/screenshots/manrope.png" width="220" alt="Watch face in Manrope with a grey-green seconds dot">
@@ -17,14 +17,14 @@ A minimal digital watch face for Wear OS: large time, date, day of the week, and
 - **Seconds dot** that moves smoothly around the edge once a minute
 - **Three fonts:** Manrope (default), Outfit and Urbanist
 - **Nine dot colours:** sage (default), white, yellow, orange, red, pink, purple, blue and green
-- **Six complication slots:** the date and weekday can each be replaced, and there are four extra slots, empty by default: above and below the text and on both sides of the date
-- **Always-on display** with thin digits, dimmed date and day, and no seconds dot
+- **Six [complication](#complications) slots:** four extra ones, empty by default, and the date and weekday can be replaced too
+- **Always-on display** with thin digits, dimmed date, day and complications, and no seconds dot
 - Settings in English and Dutch
 
 <p align="center">
   <img src="docs/screenshots/always-on.png" width="220" alt="Always-on display with thin digits">
   <img src="docs/screenshots/customise.png" width="220" alt="Choosing the colour of the seconds dot">
-  <img src="docs/screenshots/complications.png" width="220" alt="Watch face with all four complications filled">
+  <img src="docs/screenshots/complications.png" width="220" alt="Watch face with the four extra complication slots filled">
 </p>
 <p align="center"><em>Always-on display, choosing a dot colour, and complications</em></p>
 
@@ -52,7 +52,18 @@ Then long-press the current watch face, add a new one and pick **ZenWatchface**.
 
 ## Customise
 
-Long-press the watch face and open the edit screen. Swipe between **Font**, **Seconds dot** and the complications. Use the crown or bezel, or swipe, to change the font or colour; tap a complication slot to choose what it shows. Choose **Empty** for the date or weekday slot to get the date or weekday back.
+Long-press the watch face and open the edit screen. Swipe between **Font**, **Seconds dot** and the complications. Use the crown or bezel, or swipe, to change the font or colour; tap a complication slot to choose what it shows.
+
+### Complications
+
+| Slot | Default | Can show |
+|---|---|---|
+| Top and bottom | Empty | Short text, icon or image |
+| Left and right of the date | Empty | Short text, icon, image, or a value with a progress ring, such as the battery |
+| Date | Date | Short text, icon or image |
+| Weekday | Day of the week | Short or long text, icon or image |
+
+Choose **Empty** for the date or weekday slot to get the date or weekday back. Complication text is always in Manrope, whichever font you choose. Full-colour images are hidden on the always-on display.
 
 ## How it works
 
