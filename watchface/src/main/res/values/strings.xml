@@ -14,4 +14,10 @@
     <string name="color_purple">Purple</string>
     <string name="color_blue">Blue</string>
     <string name="color_green">Green</string>
+    <string name="complication_top">Top</string>
+    <string name="complication_left">Left of date</string>
+    <string name="complication_right">Right of date</string>
+    <string name="complication_bottom">Bottom</string>
+    <string name="complication_date">Date</string>
+    <string name="complication_weekday">Weekday</string>
 </resources>

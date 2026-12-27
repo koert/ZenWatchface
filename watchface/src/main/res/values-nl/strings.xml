@@ -10,4 +10,10 @@
     <string name="color_purple">Paars</string>
     <string name="color_blue">Blauw</string>
     <string name="color_green">Groen</string>
+    <string name="complication_top">Boven</string>
+    <string name="complication_left">Links van datum</string>
+    <string name="complication_right">Rechts van datum</string>
+    <string name="complication_bottom">Onder</string>
+    <string name="complication_date">Datum</string>
+    <string name="complication_weekday">Weekdag</string>
 </resources>

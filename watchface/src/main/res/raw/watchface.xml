@@ -32,20 +32,12 @@
     <Scene backgroundColor="#ff000000">
         <!-- One layout per font: same structure, but text size and digit spacing are tuned
              so the time fills the round screen.
-             - Date: the locale decides the order, always joined with a slash. If the locale's
-               own numeric date starts with the day, show DD/MM, else MM/DD.
              - Time: follows the watch's 12/24-hour setting. Every digit has its own fixed cell,
                because these fonts have a narrow "1" that would make the time shift.
-             - Always-on display: thin digits light fewer pixels; date and day are dimmed. -->
+             - Always-on display: thin digits light fewer pixels. -->
         <ListConfiguration id="font">
             <ListOption id="manrope">
                 <Group name="face_manrope" x="0" y="0" width="450" height="450">
-                    <PartText name="date_manrope" x="60" y="73" width="330" height="64">
-                        <Variant mode="AMBIENT" target="alpha" value="160" />
-                        <Text align="CENTER">
-                            <Font color="#ffb8c4bb" family="manrope_regular" size="48"><Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template></Font>
-                        </Text>
-                    </PartText>
                     <Group name="time_manrope" x="0" y="111" width="450" height="220" alpha="255">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <PartText x="6" y="0" width="110" height="220">
@@ -102,22 +94,10 @@
                             </Text>
                         </PartText>
                     </Group>
-                    <PartText name="day_of_week_manrope" x="60" y="313" width="330" height="64">
-                        <Variant mode="AMBIENT" target="alpha" value="160" />
-                        <Text align="CENTER">
-                            <Font color="#ffb8c4bb" family="manrope_regular" size="48"><Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template></Font>
-                        </Text>
-                    </PartText>
                 </Group>
             </ListOption>
             <ListOption id="outfit">
                 <Group name="face_outfit" x="0" y="0" width="450" height="450">
-                    <PartText name="date_outfit" x="60" y="73" width="330" height="64">
-                        <Variant mode="AMBIENT" target="alpha" value="160" />
-                        <Text align="CENTER">
-                            <Font color="#ffb8c4bb" family="outfit_regular" size="48"><Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template></Font>
-                        </Text>
-                    </PartText>
                     <Group name="time_outfit" x="0" y="112" width="450" height="220" alpha="255">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <PartText x="7" y="0" width="110" height="220">
@@ -174,22 +154,10 @@
                             </Text>
                         </PartText>
                     </Group>
-                    <PartText name="day_of_week_outfit" x="60" y="313" width="330" height="64">
-                        <Variant mode="AMBIENT" target="alpha" value="160" />
-                        <Text align="CENTER">
-                            <Font color="#ffb8c4bb" family="outfit_regular" size="48"><Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template></Font>
-                        </Text>
-                    </PartText>
                 </Group>
             </ListOption>
             <ListOption id="urbanist">
                 <Group name="face_urbanist" x="0" y="0" width="450" height="450">
-                    <PartText name="date_urbanist" x="60" y="73" width="330" height="64">
-                        <Variant mode="AMBIENT" target="alpha" value="160" />
-                        <Text align="CENTER">
-                            <Font color="#ffb8c4bb" family="urbanist_medium" size="48"><Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template></Font>
-                        </Text>
-                    </PartText>
                     <Group name="time_urbanist" x="0" y="115" width="450" height="220" alpha="255">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <PartText x="9" y="0" width="110" height="220">
@@ -246,15 +214,571 @@
                             </Text>
                         </PartText>
                     </Group>
-                    <PartText name="day_of_week_urbanist" x="60" y="313" width="330" height="64">
-                        <Variant mode="AMBIENT" target="alpha" value="160" />
-                        <Text align="CENTER">
-                            <Font color="#ffb8c4bb" family="urbanist_medium" size="48"><Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template></Font>
-                        </Text>
-                    </PartText>
                 </Group>
             </ListOption>
         </ListConfiguration>
+
+        <!-- Complications: four optional slots, empty until the user picks something.
+             - Top and bottom are pills (icon and text side by side); left and right are circles
+               beside the date, which can also show a ranged value as a ring. There are none beside
+               the weekday, because long names need the full width.
+             - Everything stays inside a radius of about 203, clear of the seconds dot.
+             - Slots are only allowed directly in the Scene, so they are shared by all fonts and
+               always use Manrope for complication text.
+             - Top and bottom: WFF cannot centre an icon and text together, so the x Transform
+               estimates the text width from its length.
+             - In the circles, texts longer than five characters are scaled down to fit.
+             - Always-on display: dimmed like the date; full-colour images are hidden. -->
+        <ComplicationSlot slotId="0" name="complication_top" displayName="complication_top" x="155" y="24" width="140" height="48" supportedTypes="SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY">
+            <Variant mode="AMBIENT" target="alpha" value="160" />
+            <BoundingRoundBox x="0" y="0" width="140" height="48" cornerRadius="24" />
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+            <Complication type="SHORT_TEXT">
+                <Condition>
+                    <Expressions>
+                        <Expression name="hasIcon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+                        <Expression name="hasTitle">[COMPLICATION.TITLE] != null</Expression>
+                    </Expressions>
+                    <Compare expression="hasIcon">
+                        <Group name="icon_text" x="4" y="0" width="140" height="48">
+                            <Transform target="x" value="clamp(53 - textLength([COMPLICATION.TEXT]) * 7, 4, 53)" />
+                            <PartImage x="0" y="11" width="26" height="26" tintColor="#ffb8c4bb">
+                                <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                            </PartImage>
+                            <PartText x="33" y="4" width="103" height="40">
+                                <Text align="START" ellipsis="TRUE" maxLines="1">
+                                    <Font color="#ffb8c4bb" family="manrope_regular" size="26"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </Group>
+                    </Compare>
+                    <Compare expression="hasTitle">
+                        <PartText x="0" y="4" width="140" height="40">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="24"><Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Default>
+                        <PartText x="0" y="4" width="140" height="40">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="26"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Default>
+                </Condition>
+            </Complication>
+            <Complication type="MONOCHROMATIC_IMAGE">
+                <PartImage x="52" y="6" width="36" height="36" tintColor="#ffb8c4bb">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+            </Complication>
+            <Complication type="SMALL_IMAGE">
+                <PartImage x="48" y="2" width="44" height="44">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.SMALL_IMAGE]" />
+                </PartImage>
+            </Complication>
+        </ComplicationSlot>
+        <ComplicationSlot slotId="1" name="complication_left" displayName="complication_left" x="71" y="73" width="68" height="68" supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY">
+            <Variant mode="AMBIENT" target="alpha" value="160" />
+            <BoundingOval x="0" y="0" width="68" height="68" />
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+            <Complication type="SHORT_TEXT">
+                <Condition>
+                    <Expressions>
+                        <Expression name="hasIcon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+                        <Expression name="hasTitle">[COMPLICATION.TITLE] != null</Expression>
+                    </Expressions>
+                    <Compare expression="hasIcon">
+                        <PartImage x="23" y="11" width="22" height="22" tintColor="#ffb8c4bb">
+                            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                        </PartImage>
+                        <PartText x="-5" y="32" width="78" height="26" pivotX="0.5" pivotY="0.5">
+                            <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Compare expression="hasTitle">
+                        <PartText x="10" y="10" width="48" height="22">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="16"><Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="-5" y="30" width="78" height="28" pivotX="0.5" pivotY="0.5">
+                            <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Default>
+                        <PartText x="-5" y="14" width="78" height="40" pivotX="0.5" pivotY="0.5">
+                            <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Default>
+                </Condition>
+            </Complication>
+            <Complication type="RANGED_VALUE">
+                <PartDraw x="0" y="0" width="68" height="68" alpha="70">
+                    <Arc centerX="34" centerY="34" width="62" height="62" startAngle="0" endAngle="360">
+                        <Stroke color="#ffb8c4bb" thickness="4" />
+                    </Arc>
+                </PartDraw>
+                <PartDraw x="0" y="0" width="68" height="68">
+                    <Arc centerX="34" centerY="34" width="62" height="62" startAngle="0" endAngle="360">
+                        <Transform target="endAngle" value="clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) * 360 / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 360)" />
+                        <Stroke color="#ffb8c4bb" thickness="4" cap="ROUND" />
+                    </Arc>
+                </PartDraw>
+                <Condition>
+                    <Expressions>
+                        <Expression name="hasText">[COMPLICATION.TEXT] != null</Expression>
+                    </Expressions>
+                    <Compare expression="hasText">
+                        <Condition>
+                            <Expressions>
+                                <Expression name="hasIcon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+                                <Expression name="hasTitle">[COMPLICATION.TITLE] != null</Expression>
+                            </Expressions>
+                            <Compare expression="hasIcon">
+                                <PartImage x="23" y="11" width="22" height="22" tintColor="#ffb8c4bb">
+                                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                                </PartImage>
+                                <PartText x="-5" y="32" width="78" height="26" pivotX="0.5" pivotY="0.5">
+                                    <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                        <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                    </Text>
+                                </PartText>
+                            </Compare>
+                            <Compare expression="hasTitle">
+                                <PartText x="10" y="10" width="48" height="22">
+                                    <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                        <Font color="#ffb8c4bb" family="manrope_regular" size="16"><Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template></Font>
+                                    </Text>
+                                </PartText>
+                                <PartText x="-5" y="30" width="78" height="28" pivotX="0.5" pivotY="0.5">
+                                    <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                        <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                    </Text>
+                                </PartText>
+                            </Compare>
+                            <Default>
+                                <PartText x="-5" y="14" width="78" height="40" pivotX="0.5" pivotY="0.5">
+                                    <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                        <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                    </Text>
+                                </PartText>
+                            </Default>
+                        </Condition>
+                    </Compare>
+                    <Default>
+                        <PartImage x="18" y="18" width="32" height="32" tintColor="#ffb8c4bb">
+                            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                        </PartImage>
+                    </Default>
+                </Condition>
+            </Complication>
+            <Complication type="MONOCHROMATIC_IMAGE">
+                <PartImage x="16" y="16" width="36" height="36" tintColor="#ffb8c4bb">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+            </Complication>
+            <Complication type="SMALL_IMAGE">
+                <PartImage x="10" y="10" width="48" height="48">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.SMALL_IMAGE]" />
+                </PartImage>
+            </Complication>
+        </ComplicationSlot>
+        <ComplicationSlot slotId="2" name="complication_right" displayName="complication_right" x="311" y="73" width="68" height="68" supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY">
+            <Variant mode="AMBIENT" target="alpha" value="160" />
+            <BoundingOval x="0" y="0" width="68" height="68" />
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+            <Complication type="SHORT_TEXT">
+                <Condition>
+                    <Expressions>
+                        <Expression name="hasIcon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+                        <Expression name="hasTitle">[COMPLICATION.TITLE] != null</Expression>
+                    </Expressions>
+                    <Compare expression="hasIcon">
+                        <PartImage x="23" y="11" width="22" height="22" tintColor="#ffb8c4bb">
+                            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                        </PartImage>
+                        <PartText x="-5" y="32" width="78" height="26" pivotX="0.5" pivotY="0.5">
+                            <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Compare expression="hasTitle">
+                        <PartText x="10" y="10" width="48" height="22">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="16"><Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                        <PartText x="-5" y="30" width="78" height="28" pivotX="0.5" pivotY="0.5">
+                            <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Default>
+                        <PartText x="-5" y="14" width="78" height="40" pivotX="0.5" pivotY="0.5">
+                            <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Default>
+                </Condition>
+            </Complication>
+            <Complication type="RANGED_VALUE">
+                <PartDraw x="0" y="0" width="68" height="68" alpha="70">
+                    <Arc centerX="34" centerY="34" width="62" height="62" startAngle="0" endAngle="360">
+                        <Stroke color="#ffb8c4bb" thickness="4" />
+                    </Arc>
+                </PartDraw>
+                <PartDraw x="0" y="0" width="68" height="68">
+                    <Arc centerX="34" centerY="34" width="62" height="62" startAngle="0" endAngle="360">
+                        <Transform target="endAngle" value="clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) * 360 / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 360)" />
+                        <Stroke color="#ffb8c4bb" thickness="4" cap="ROUND" />
+                    </Arc>
+                </PartDraw>
+                <Condition>
+                    <Expressions>
+                        <Expression name="hasText">[COMPLICATION.TEXT] != null</Expression>
+                    </Expressions>
+                    <Compare expression="hasText">
+                        <Condition>
+                            <Expressions>
+                                <Expression name="hasIcon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+                                <Expression name="hasTitle">[COMPLICATION.TITLE] != null</Expression>
+                            </Expressions>
+                            <Compare expression="hasIcon">
+                                <PartImage x="23" y="11" width="22" height="22" tintColor="#ffb8c4bb">
+                                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                                </PartImage>
+                                <PartText x="-5" y="32" width="78" height="26" pivotX="0.5" pivotY="0.5">
+                                    <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                        <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                    </Text>
+                                </PartText>
+                            </Compare>
+                            <Compare expression="hasTitle">
+                                <PartText x="10" y="10" width="48" height="22">
+                                    <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                        <Font color="#ffb8c4bb" family="manrope_regular" size="16"><Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template></Font>
+                                    </Text>
+                                </PartText>
+                                <PartText x="-5" y="30" width="78" height="28" pivotX="0.5" pivotY="0.5">
+                                    <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                        <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                    </Text>
+                                </PartText>
+                            </Compare>
+                            <Default>
+                                <PartText x="-5" y="14" width="78" height="40" pivotX="0.5" pivotY="0.5">
+                                    <Transform target="scaleX" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Transform target="scaleY" value="textLength([COMPLICATION.TEXT]) &gt; 5 ? 0.85 : 1" />
+                                    <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                        <Font color="#ffb8c4bb" family="manrope_regular" size="20"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                    </Text>
+                                </PartText>
+                            </Default>
+                        </Condition>
+                    </Compare>
+                    <Default>
+                        <PartImage x="18" y="18" width="32" height="32" tintColor="#ffb8c4bb">
+                            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                        </PartImage>
+                    </Default>
+                </Condition>
+            </Complication>
+            <Complication type="MONOCHROMATIC_IMAGE">
+                <PartImage x="16" y="16" width="36" height="36" tintColor="#ffb8c4bb">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+            </Complication>
+            <Complication type="SMALL_IMAGE">
+                <PartImage x="10" y="10" width="48" height="48">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.SMALL_IMAGE]" />
+                </PartImage>
+            </Complication>
+        </ComplicationSlot>
+        <ComplicationSlot slotId="3" name="complication_bottom" displayName="complication_bottom" x="155" y="378" width="140" height="48" supportedTypes="SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY">
+            <Variant mode="AMBIENT" target="alpha" value="160" />
+            <BoundingRoundBox x="0" y="0" width="140" height="48" cornerRadius="24" />
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+            <Complication type="SHORT_TEXT">
+                <Condition>
+                    <Expressions>
+                        <Expression name="hasIcon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+                        <Expression name="hasTitle">[COMPLICATION.TITLE] != null</Expression>
+                    </Expressions>
+                    <Compare expression="hasIcon">
+                        <Group name="icon_text" x="4" y="0" width="140" height="48">
+                            <Transform target="x" value="clamp(53 - textLength([COMPLICATION.TEXT]) * 7, 4, 53)" />
+                            <PartImage x="0" y="11" width="26" height="26" tintColor="#ffb8c4bb">
+                                <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                            </PartImage>
+                            <PartText x="33" y="4" width="103" height="40">
+                                <Text align="START" ellipsis="TRUE" maxLines="1">
+                                    <Font color="#ffb8c4bb" family="manrope_regular" size="26"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </Group>
+                    </Compare>
+                    <Compare expression="hasTitle">
+                        <PartText x="0" y="4" width="140" height="40">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="24"><Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Default>
+                        <PartText x="0" y="4" width="140" height="40">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="26"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Default>
+                </Condition>
+            </Complication>
+            <Complication type="MONOCHROMATIC_IMAGE">
+                <PartImage x="52" y="6" width="36" height="36" tintColor="#ffb8c4bb">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+            </Complication>
+            <Complication type="SMALL_IMAGE">
+                <PartImage x="48" y="2" width="44" height="44">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.SMALL_IMAGE]" />
+                </PartImage>
+            </Complication>
+        </ComplicationSlot>
+
+        <!-- Date and weekday: also complication slots. While a slot is empty it shows the built-in
+             date or weekday, in the chosen font; picking a complication replaces it.
+             - Date: the locale decides the order, always joined with a slash. If the locale's
+               own numeric date starts with the day, show DD/MM, else MM/DD.
+             - Slot order matters: saved choices follow it, so only add new slots at the end.
+             - The weekday slot is wide enough for long texts too. -->
+        <ComplicationSlot slotId="4" name="complication_date" displayName="complication_date" x="143" y="73" width="164" height="64" supportedTypes="SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY">
+            <Variant mode="AMBIENT" target="alpha" value="160" />
+            <BoundingRoundBox x="2" y="4" width="160" height="56" cornerRadius="28" />
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+            <Complication type="EMPTY">
+                <Group name="builtin_date" x="0" y="0" width="164" height="64">
+                    <ListConfiguration id="font">
+                        <ListOption id="manrope">
+                            <PartText x="0" y="0" width="164" height="64">
+                                <Text align="CENTER">
+                                    <Font color="#ffb8c4bb" family="manrope_regular" size="48"><Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </ListOption>
+                        <ListOption id="outfit">
+                            <PartText x="0" y="0" width="164" height="64">
+                                <Text align="CENTER">
+                                    <Font color="#ffb8c4bb" family="outfit_regular" size="48"><Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </ListOption>
+                        <ListOption id="urbanist">
+                            <PartText x="0" y="0" width="164" height="64">
+                                <Text align="CENTER">
+                                    <Font color="#ffb8c4bb" family="urbanist_medium" size="48"><Template>%s/%s<Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [DAY_Z] : [MONTH_Z]" /><Parameter expression="subText(icuBestText(&quot;MMdd&quot;), 0, 2) == [DAY_Z] ? [MONTH_Z] : [DAY_Z]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </ListOption>
+                    </ListConfiguration>
+                </Group>
+            </Complication>
+            <Complication type="SHORT_TEXT">
+                <Condition>
+                    <Expressions>
+                        <Expression name="hasIcon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+                        <Expression name="hasTitle">[COMPLICATION.TITLE] != null</Expression>
+                    </Expressions>
+                    <Compare expression="hasIcon">
+                        <Group name="icon_text" x="0" y="0" width="164" height="64">
+                            <Transform target="x" value="clamp(63 - textLength([COMPLICATION.TEXT]) * 8.75, 0, 63)" />
+                            <PartImage x="0" y="17" width="30" height="30" tintColor="#ffb8c4bb">
+                                <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                            </PartImage>
+                            <PartText x="38" y="4" width="126" height="56">
+                                <Text align="START" ellipsis="TRUE" maxLines="1">
+                                    <Font color="#ffb8c4bb" family="manrope_regular" size="32"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </Group>
+                    </Compare>
+                    <Compare expression="hasTitle">
+                        <PartText x="0" y="4" width="164" height="56">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="28"><Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Default>
+                        <PartText x="0" y="4" width="164" height="56">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="32"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Default>
+                </Condition>
+            </Complication>
+            <Complication type="MONOCHROMATIC_IMAGE">
+                <PartImage x="60" y="10" width="44" height="44" tintColor="#ffb8c4bb">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+            </Complication>
+            <Complication type="SMALL_IMAGE">
+                <PartImage x="56" y="6" width="52" height="52">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.SMALL_IMAGE]" />
+                </PartImage>
+            </Complication>
+        </ComplicationSlot>
+        <ComplicationSlot slotId="5" name="complication_weekday" displayName="complication_weekday" x="60" y="313" width="330" height="64" supportedTypes="SHORT_TEXT LONG_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY">
+            <Variant mode="AMBIENT" target="alpha" value="160" />
+            <BoundingRoundBox x="30" y="4" width="270" height="56" cornerRadius="28" />
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+            <Complication type="EMPTY">
+                <Group name="builtin_weekday" x="0" y="0" width="330" height="64">
+                    <ListConfiguration id="font">
+                        <ListOption id="manrope">
+                            <PartText x="0" y="0" width="330" height="64">
+                                <Text align="CENTER">
+                                    <Font color="#ffb8c4bb" family="manrope_regular" size="48"><Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </ListOption>
+                        <ListOption id="outfit">
+                            <PartText x="0" y="0" width="330" height="64">
+                                <Text align="CENTER">
+                                    <Font color="#ffb8c4bb" family="outfit_regular" size="48"><Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </ListOption>
+                        <ListOption id="urbanist">
+                            <PartText x="0" y="0" width="330" height="64">
+                                <Text align="CENTER">
+                                    <Font color="#ffb8c4bb" family="urbanist_medium" size="48"><Template>%s<Parameter expression="[DAY_OF_WEEK_F]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </ListOption>
+                    </ListConfiguration>
+                </Group>
+            </Complication>
+            <Complication type="SHORT_TEXT">
+                <Condition>
+                    <Expressions>
+                        <Expression name="hasIcon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+                        <Expression name="hasTitle">[COMPLICATION.TITLE] != null</Expression>
+                    </Expressions>
+                    <Compare expression="hasIcon">
+                        <Group name="icon_text" x="0" y="0" width="330" height="64">
+                            <Transform target="x" value="clamp(143 - textLength([COMPLICATION.TEXT]) * 9.75, 0, 143)" />
+                            <PartImage x="0" y="14" width="36" height="36" tintColor="#ffb8c4bb">
+                                <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                            </PartImage>
+                            <PartText x="44" y="4" width="286" height="56">
+                                <Text align="START" ellipsis="TRUE" maxLines="1">
+                                    <Font color="#ffb8c4bb" family="manrope_regular" size="36"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </Group>
+                    </Compare>
+                    <Compare expression="hasTitle">
+                        <PartText x="0" y="4" width="330" height="56">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="32"><Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Default>
+                        <PartText x="0" y="4" width="330" height="56">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="36"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Default>
+                </Condition>
+            </Complication>
+            <Complication type="LONG_TEXT">
+                <Condition>
+                    <Expressions>
+                        <Expression name="hasIcon">[COMPLICATION.MONOCHROMATIC_IMAGE] != null</Expression>
+                        <Expression name="hasTitle">[COMPLICATION.TITLE] != null</Expression>
+                    </Expressions>
+                    <Compare expression="hasIcon">
+                        <Group name="icon_text" x="0" y="0" width="330" height="64">
+                            <Transform target="x" value="clamp(143 - textLength([COMPLICATION.TEXT]) * 9.75, 0, 143)" />
+                            <PartImage x="0" y="14" width="36" height="36" tintColor="#ffb8c4bb">
+                                <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                            </PartImage>
+                            <PartText x="44" y="4" width="286" height="56">
+                                <Text align="START" ellipsis="TRUE" maxLines="1">
+                                    <Font color="#ffb8c4bb" family="manrope_regular" size="36"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                                </Text>
+                            </PartText>
+                        </Group>
+                    </Compare>
+                    <Compare expression="hasTitle">
+                        <PartText x="0" y="4" width="330" height="56">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="32"><Template>%s %s<Parameter expression="[COMPLICATION.TITLE]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Default>
+                        <PartText x="0" y="4" width="330" height="56">
+                            <Text align="CENTER" ellipsis="TRUE" maxLines="1">
+                                <Font color="#ffb8c4bb" family="manrope_regular" size="36"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                            </Text>
+                        </PartText>
+                    </Default>
+                </Condition>
+            </Complication>
+            <Complication type="MONOCHROMATIC_IMAGE">
+                <PartImage x="143" y="10" width="44" height="44" tintColor="#ffb8c4bb">
+                    <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
+                </PartImage>
+            </Complication>
+            <Complication type="SMALL_IMAGE">
+                <PartImage x="139" y="6" width="52" height="52">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="[COMPLICATION.SMALL_IMAGE]" />
+                </PartImage>
+            </Complication>
+        </ComplicationSlot>
 
         <!-- Seconds: a small dot circling the edge once a minute, hidden in always-on mode.
              The image is a tall transparent strip with the dot at the top, rotated around
